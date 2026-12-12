@@ -44,7 +44,11 @@ A beginner-friendly full-stack space-combat study game built with **Python + Fla
 
 | Path | Plain-English Purpose |
 |---|---|
-| `NOTES.md` | Your Day 4 AM implementation plan, non-goals, risks, and demo talking points. |
+| `PLAN.md` | Architecture plan, local vs. AWS design, key decisions, and risks/mitigations. |
+| `NOTES.md` | Day 4 AM plan, non-goals, demo talking points, and AWS troubleshooting wins. |
+| `docker-compose.yml` | Runs local PostgreSQL 16 + Flask Gunicorn (`backend`) + Nginx (`frontend`) containers together. |
+| `backend/Dockerfile` | Packages the Python Flask + Gunicorn API container (`ktanker88/cloud-defender-backend:v1`). |
+| `frontend/Dockerfile` | Multi-stage Node 22 → Nginx image (`ktanker88/cloud-defender-frontend:v1`) serving the compiled React UI on port `80`. |
 | `backend/app.py` | Flask JSON API (`http://127.0.0.1:5006`) that serves questions and saves results to PostgreSQL. |
 | `backend/questions.py` | Combines `questions_beginner.py` (20), `questions_intermediate.py` (20), and `questions_legend.py` (20) into 60 CLF-C02 questions + fighter jet specs. |
 | `backend/setup_db.sql` | SQL script to create the `game_results` table in PostgreSQL (also auto-created when Flask starts). |
@@ -96,6 +100,26 @@ npm run dev
 ```
 
 Then open Chrome and go to: **http://localhost:5175**
+
+---
+
+### Option B: Run Locally with Docker Compose (3 Containers)
+
+Run PostgreSQL 16 + Flask (`Gunicorn`) + React (`Nginx`) together using Docker:
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8080** in Chrome (`backend` runs at `http://127.0.0.1:5006` and local Docker PostgreSQL listens on host port `5434`).
+*(Important: `docker compose up --build` compiles the frontend with `VITE_API_BASE_URL=http://127.0.0.1:5006` for your laptop. Do **not** push that local build over `ktanker88/cloud-defender-frontend:v1` on Docker Hub, which is built with `VITE_API_BASE_URL=""` so AWS ALB relative `/api/*` routing works.)*
+
+---
+
+### Live AWS Deployment (Docker Hub + ALB + ASG)
+
+- **Docker Hub Images:** `ktanker88/cloud-defender-frontend:v1` (`Nginx:80`) & `ktanker88/cloud-defender-backend:v1` (`Gunicorn:5006`)
+- **Live AWS Application Load Balancer URL:** `http://Danny-game-alb-1459111397.us-west-1.elb.amazonaws.com` *(anyone on the internet/in class can play while the AWS stack is up; tears down after demoing to stop hourly NAT/ALB/EC2 billing)*.
 
 ---
 

@@ -14,10 +14,10 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 4. **Battle Debrief Screen:** "Planet Nimbus Saved" (70%+ and ship survived) or "Still Under Attack", final score, time, and which topics to review (with 1-click retry).
 5. **PostgreSQL Battle Logs:** Save every completed mission to the `game_results` table (`POST /api/results`) and show recent runs (`GET /api/results`), no accounts needed.
 
-### 3. Three Non-Goals for Today
+### 3. Three Non-Goals for the Core Game
 1. No user accounts, login, or authentication.
-2. No multiplayer, leaderboards, or external/paid AI/AWS API calls.
-3. No Docker or AWS deployment config (runs locally only).
+2. No multiplayer, leaderboards, or external/paid AI/AWS API calls (Web Audio runs 100% inside the browser).
+3. Keep the game repo completely separate from the Week 3 School Directory project (no mixing code or databases).
 
 ### 4. Main API Routes (Flask JSON API on `http://127.0.0.1:5006`)
 - `GET /api/health` — Verify Flask and PostgreSQL connection.
@@ -45,7 +45,10 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
   - *Caught & fixed a real bug:* Pinned `psycopg[binary]==3.2.6` failed to install on Python 3.14 (`cp314`), so I updated `backend/requirements.txt` to `psycopg[binary]>=3.2.10` (`5b21c3d`).
   - *Supervised product/scope changes:* Removed `"Week 5"` course labels, changed the story goal from an escape room to saving Planet Nimbus, expanded to 60 verified questions across 3 difficulty jets, replaced cartoonish visuals with a dogfight canvas, and kept procedural music/SFX 100% local in the browser (`gameAudio.js`, zero external APIs or audio downloads).
 - **Live happy path:** Run Flask (`127.0.0.1:5006`) + React (`localhost:5175`), choose a Fighter Jet + callsign, launch a 6-question Mixed Run, answer right (laser fire + teaching lesson) and clear Wave 1 → see shields regenerate to `100%`, finish the battle, and confirm the new row appears in PostgreSQL Recent Battle Logs.
-- **One ASG/ALB idea I would apply later:** If deploying this game to AWS, put the Dockerized React frontend behind an **Application Load Balancer (`alb-sg` → `asg-sg` on port 80)** managed by an **Auto Scaling Group across 2+ Availability Zones** (using Launch Templates + CPU Target Tracking), while keeping the Flask API and PostgreSQL RDS in **private subnets** so internet users can never hit the backend or database directly.
+- **AWS Production Architecture Applied (`us-west-1`):** Deployed both Docker containers (`ktanker88/cloud-defender-frontend:v1` and `ktanker88/cloud-defender-backend:v1`) behind **`Danny-game-alb`** with Layer 7 path routing (`/` → `Danny-game-web-tg` HTTP:80, `/api/*` → `Danny-game-api-tg` HTTP:5006), Multi-AZ Auto Scaling Groups (`Min 2 / Desired 2 / Max 4`), a private PostgreSQL EC2 (`Danny-game-db` at `10.0.2.187`), **`Danny-game-nat`** NAT Gateway, **`Danny-private-nacl`**, and chained Security Groups (`Danny-game-alb-sg` → `Danny-game-web-sg` / `Danny-game-api-sg` → `Danny-game-db-sg`).
+- **Two Real AWS Bugs Solved Live:**
+  1. `Danny-game-alb-sg` Outbound only had `TCP 80`, causing `Danny-game-api-tg` health checks on `:5006` to show `Request timed out`. Adding Outbound `Custom TCP 5006 → Danny-game-api-sg` fixed backend connectivity immediately.
+  2. `Danny-game-web-template` v1 lacked User Data and `Danny-game-web-sg` Outbound lacked HTTPS `443` (`0.0.0.0/0`) for `dnf`/`docker pull`. Setting Launch Template v2 as Default, opening Outbound to `All traffic`, and running an ASG Instance Refresh brought both public AZs healthy.
 - **One risk I watched for:** Scoped CORS (`http://localhost:5175` / `127.0.0.1:5175`, no wildcard `*`) and server-side validation on `POST /api/results` so bad scores or unknown topic/difficulty values get rejected cleanly with `400`, with zero AWS credentials or external APIs used.
 - **File I didn't write by hand (ready for instructor Q&A — `backend/app.py`):** Uses Flask + SQLAlchemy (`GameResult` model) connected to local PostgreSQL `cloud_defender`. `GET /api/questions` filters `QUESTIONS` by `difficulty`, shuffles per topic, and calls `assign_waves()` to split targets across Waves 1–3; `POST /api/results` checks bounds (`0 <= score <= total_questions`), calculates `escaped = (score / total_questions) >= 0.70`, commits to Postgres, and returns JSON.
 
