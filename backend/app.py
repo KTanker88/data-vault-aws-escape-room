@@ -5,11 +5,13 @@ Runs 100% locally with zero AWS credentials or external APIs.
 from datetime import datetime, timezone
 import os
 import random
+import time
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from questions import FIGHTERS, QUESTIONS, ROOMS, TOPICS
 
@@ -22,10 +24,10 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.json.sort_keys = False
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5175",
-    "http://127.0.0.1:5175",
-]
+_raw_cors = os.getenv(
+    "CORS_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175"
+)
+ALLOWED_ORIGINS = [o.strip() for o in _raw_cors.split(",") if o.strip()]
 CORS(app, origins=ALLOWED_ORIGINS)
 
 db = SQLAlchemy(app)
@@ -134,6 +136,15 @@ def build_room_questions(
         selected = pool[:target]
 
     return assign_waves(selected)
+
+
+@app.route("/", methods=["GET"])
+def root():
+    return jsonify({
+        "service": "cloud-defender-alien-fleet",
+        "status": "ok",
+        "endpoints": ["/api/health", "/api/topics", "/api/questions", "/api/results"],
+    }), 200
 
 
 @app.route("/api/health", methods=["GET"])
@@ -275,8 +286,25 @@ def handle_results():
     return jsonify(result.to_dict()), 201
 
 
+def wait_and_init_db(retries: int = 12, delay: int = 2):
+    """Wait for PostgreSQL to accept connections, then ensure tables exist."""
+    for attempt in range(1, retries + 1):
+        try:
+            with app.app_context():
+                db.session.execute(text("SELECT 1"))
+                db.create_all()
+                db.engine.dispose()
+                return
+        except OperationalError:
+            if attempt == retries:
+                raise
+            print(f"Database not ready yet ({attempt}/{retries}); retrying in {delay}s...")
+            time.sleep(delay)
+
+
+wait_and_init_db()
+
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
     debug_mode = os.getenv("FLASK_DEBUG", "false").lower() in ("true", "1", "yes")
-    app.run(host="127.0.0.1", port=5006, debug=debug_mode)
+    host = os.getenv("FLASK_HOST", "127.0.0.1")
+    app.run(host=host, port=5006, debug=debug_mode)

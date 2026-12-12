@@ -3,7 +3,7 @@ import SpaceBackdrop from './SpaceBackdrop.jsx';
 import SpaceBattleArena, { FIGHTER_META, FighterJetSvg } from './SpaceBattleArena.jsx';
 import gameAudio from './gameAudio.js';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5006';
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:5006';
 const QUESTION_SECONDS = 40;
 const DAMAGE_PER_MISS = 25;
 
