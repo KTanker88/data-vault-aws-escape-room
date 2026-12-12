@@ -40,3 +40,16 @@ A beginner-friendly AWS Control Room escape game (**Data Vault: AWS Escape Room*
 - **What it does:** Teaches AWS Certified Cloud Practitioner (CLF-C02) concepts by turning study review into a 3-room AWS Control Room escape game that explains *why* every wrong choice is wrong and saves run history to PostgreSQL.
 - **How topics were shaped:** Mapped all 24 original clues directly across the 4 CLF-C02 domains (*Cloud Concepts*, *Security & Identity*, *Services, Pricing & Support*, *Well-Architected & Review*) with official AWS reference links beside every lesson.
 - **One risk I watched for:** Scoped CORS + server-side validation on `POST /api/results` so bad scores or unknown topic modes are rejected cleanly with `400`, and zero AWS keys/paid APIs are ever touched.
+
+---
+
+## Review Notes & Fixes After First Run
+
+### What Looked Broken, Unclear, or Risky on First Test
+1. **Python 3.14 dependency failure (`backend/requirements.txt`):** The original generated commit pinned `psycopg[binary]==3.2.6`, which failed to install on Python 3.14 (`cp314`) because pre-built wheels start at `3.2.10`.
+2. **Course-specific wording in UI & docs:** The original generated commit displayed `"Week 5"` labels in the app badge and docs instead of keeping the app focused cleanly on AWS CLF-C02.
+3. **Known MVP limitation / risk to watch:** Questions are currently stored in `backend/questions.py` rather than a database table, and visiting Flask's root `/` returns `404` because all routes live under `/api/*`. Fine for today's MVP scope; easy to move questions into PostgreSQL if adding custom question editing later.
+
+### Focused Fixes Made (Commit #2 — Preserving `original-generated` Tag)
+- Updated `backend/requirements.txt` to `psycopg[binary]>=3.2.10` so local setup works cleanly on Python 3.14.
+- Removed `"Week 5"` references from `frontend/src/App.jsx`, `README.md`, `NOTES.md`, and `backend/questions.py`.

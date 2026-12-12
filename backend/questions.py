@@ -1,8 +1,7 @@
-"""Original Week 5 CLF-C02 study clues for Data Vault: AWS Escape Room.
+"""Original CLF-C02 study clues for Data Vault: AWS Escape Room.
 
-All 24 questions are original teaching scenarios aligned with:
-- Code Platoon Week 5 (Days 1-4)
-- Official AWS Certified Cloud Practitioner (CLF-C02) Exam Guide
+All 24 questions are original teaching scenarios aligned with
+the Official AWS Certified Cloud Practitioner (CLF-C02) Exam Guide.
 """
 
 TOPICS = [

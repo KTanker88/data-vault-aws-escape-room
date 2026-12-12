@@ -159,7 +159,7 @@ export default function App() {
       {/* TOP HEADER */}
       <header className="hero">
         <div>
-          <div className="hero-badge">AWS CLF-C02 Study Game • Week 5</div>
+          <div className="hero-badge">AWS CLF-C02 Study Game</div>
           <h1>🔐 Data Vault: AWS Escape Room</h1>
           <p>
             Solve plain-English AWS control-room clues to unlock all 3 rooms. Every clue teaches
@@ -183,7 +183,7 @@ export default function App() {
           <section className="panel">
             <div className="panel-title">Start Your Escape Mission</div>
             <div className="panel-sub">
-              Pick one Week 5 topic to focus on (6 clues across 3 rooms) or launch a Mixed Escape
+              Pick one CLF-C02 topic to focus on (6 clues across 3 rooms) or launch a Mixed Escape
               Run across all 4 CLF-C02 topics (9 clues across 3 rooms). Score 70%+ to unlock the
               Data Vault!
             </div>

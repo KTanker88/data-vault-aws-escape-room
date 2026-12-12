@@ -1,6 +1,6 @@
 # Data Vault: AWS Escape Room
 
-A beginner-friendly full-stack study game built with **Python + Flask**, **PostgreSQL**, and **React + Vite** to help you learn **Week 5 AWS Certified Cloud Practitioner (CLF-C02)** concepts.
+A beginner-friendly full-stack study game built with **Python + Flask**, **PostgreSQL**, and **React + Vite** to help you learn **AWS Certified Cloud Practitioner (CLF-C02)** concepts.
 
 You are inside a fictional AWS Control Room and must solve plain-English learning clues to unlock **3 rooms**:
 1. **Room 1:** Perimeter Airlock
@@ -13,7 +13,7 @@ After every single answer, the game teaches you the concept in plain English, ex
 
 ---
 
-## Course Topics Covered (Week 5 CLF-C02)
+## Course Topics Covered (CLF-C02)
 
 1. **Day 1 — Cloud Concepts:** On-demand, elasticity vs. scalability, IaaS/PaaS/SaaS, Regions vs. Availability Zones vs. Edge Locations, CapEx vs. OpEx.
 2. **Day 2 — Security & Identity:** Shared Responsibility Model, IAM users/groups/roles/MFA/least privilege, Shield vs. WAF vs. GuardDuty vs. Macie vs. Inspector, CloudTrail vs. AWS Config, AWS Organizations.
@@ -95,7 +95,7 @@ Then open Chrome and go to: **http://localhost:5175**
 | Method & Path | What It Does |
 |---|---|
 | `GET /api/health` | Confirms Flask is running and connected to PostgreSQL. |
-| `GET /api/topics` | Returns the 4 Week 5 topics, question counts, and official AWS links. |
+| `GET /api/topics` | Returns the 4 CLF-C02 topics, question counts, and official AWS links. |
 | `GET /api/questions?topic=mixed` | Returns a 3-room set of clues (`topic=mixed` gives 9 clues; a single topic slug gives 6 clues). |
 | `POST /api/results` | Saves a completed escape run (score, time, escaped status, weak topics) into PostgreSQL. |
 | `GET /api/results` | Returns recent saved runs from PostgreSQL. |
