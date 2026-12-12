@@ -1,9 +1,8 @@
 -- Cloud Defender: Alien Fleet — PostgreSQL Schema
--- (Database is still named data_vault so your saved battle logs keep working.)
--- Note: the column 'escaped' now simply means "Planet Nimbus was saved" (score >= 70%).
 -- Run once after creating the database:
---   createdb data_vault
---   psql -d data_vault -f backend/setup_db.sql
+--   createdb cloud_defender
+--   psql -d cloud_defender -f backend/setup_db.sql
+-- Note: the column 'escaped' means "Planet Nimbus was saved" (score >= 70%).
 
 CREATE TABLE IF NOT EXISTS game_results (
     id SERIAL PRIMARY KEY,

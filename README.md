@@ -59,14 +59,14 @@ A beginner-friendly full-stack space-combat study game built with **Python + Fla
 
 ### Step 1: Create the Local PostgreSQL Database (One Time)
 
-Make sure PostgreSQL is running on your computer, then create the `data_vault` database:
+Make sure PostgreSQL is running on your computer, then create the `cloud_defender` database:
 
 ```bash
-createdb data_vault
-psql -d data_vault -f backend/setup_db.sql
+createdb cloud_defender
+psql -d cloud_defender -f backend/setup_db.sql
 ```
 
-*(If your PostgreSQL requires a username/password, set `DATABASE_URL` before running Flask, for example: `export DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/data_vault"`.)*
+*(If your PostgreSQL requires a username/password, set `DATABASE_URL` before running Flask, for example: `export DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/cloud_defender"`.)*
 
 ---
 

@@ -2,7 +2,7 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: data_vault
+      POSTGRES_DB: cloud_defender
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: clouddefender_local
     ports:
@@ -10,7 +10,7 @@ services:
     volumes:
       - cloud_defender_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d data_vault"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cloud_defender"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -21,7 +21,7 @@ services:
       dockerfile: Dockerfile
     image: ktanker88/cloud-defender-backend:v1
     environment:
-      DATABASE_URL: postgresql+psycopg://postgres:clouddefender_local@db:5432/data_vault
+      DATABASE_URL: postgresql+psycopg://postgres:clouddefender_local@db:5432/cloud_defender
       CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,http://localhost:5175,http://127.0.0.1:5175
     ports:
       - "5006:5006"

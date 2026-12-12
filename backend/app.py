@@ -17,9 +17,9 @@ from questions import FIGHTERS, QUESTIONS, ROOMS, TOPICS
 
 app = Flask(__name__)
 
-# Default connects cleanly to local PostgreSQL database 'data_vault'
+# Default connects cleanly to local PostgreSQL database 'cloud_defender'
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
-    "DATABASE_URL", "postgresql+psycopg://localhost/data_vault"
+    "DATABASE_URL", "postgresql+psycopg://localhost/cloud_defender"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.json.sort_keys = False

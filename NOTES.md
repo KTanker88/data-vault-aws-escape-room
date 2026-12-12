@@ -5,7 +5,7 @@
 ### 1. One-Sentence Product Idea
 A beginner-friendly space-combat study game where you **save Planet Nimbus** from an alien invasion by answering AWS Certified Cloud Practitioner (CLF-C02) questions, with plain-English explanations after every answer and PostgreSQL-saved study results.
 
-> Original idea was "Data Vault: AWS Escape Room" (3 locked rooms). The goal was changed to *saving a planet* so the story matches the space-battle gameplay. The folder name and the `data_vault` database name are kept so saved data and git history don't break.
+> Note: the git history still preserves the `original-generated` tag (`cf58bd1`) from the earliest starter commit, while the live database (`cloud_defender`) and package names now use **Cloud Defender**.
 
 ### 2. Five Must-Have Features (MVP)
 1. **Flight Deck Home Screen:** Pick your fighter jet from a dropdown (`Viper Mk-I` = Beginner, `Striker X-7` = Intermediate, `Titan Omega` = Legend), then pick any of the 4 CLF-C02 topics or a **Mixed Run** (with a toggle for local Web Audio music & sound effects).
@@ -40,14 +40,14 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 
 ## Demo Talking Points (Day 4 PM — Matches `1-review-and-demo-lab.md` Part 2)
 - **What the product does:** *Cloud Defender: Alien Fleet* teaches AWS Certified Cloud Practitioner (CLF-C02) topics through a 3-wave space battle where you save Planet Nimbus. Your fighter jet dropdown picks Easy, Mid, or Hard questions, and every answer pauses to explain *why* all 4 choices are right or wrong, then saves results to PostgreSQL.
-- **What was generated first:** Point to `git tag original-generated` (`cf58bd1`) — an initial 24-question escape-room MVP (*Data Vault: AWS Escape Room*).
+- **What was generated first:** Point to `git tag original-generated` (`cf58bd1`) — an initial 24-question MVP generated at the start of Day 4 AM.
 - **One change or rejection I made:**
   - *Caught & fixed a real bug:* Pinned `psycopg[binary]==3.2.6` failed to install on Python 3.14 (`cp314`), so I updated `backend/requirements.txt` to `psycopg[binary]>=3.2.10` (`5b21c3d`).
   - *Supervised product/scope changes:* Removed `"Week 5"` course labels, changed the story goal from an escape room to saving Planet Nimbus, expanded to 60 verified questions across 3 difficulty jets, replaced cartoonish visuals with a dogfight canvas, and kept procedural music/SFX 100% local in the browser (`gameAudio.js`, zero external APIs or audio downloads).
 - **Live happy path:** Run Flask (`127.0.0.1:5006`) + React (`localhost:5175`), choose a Fighter Jet + callsign, launch a 6-question Mixed Run, answer right (laser fire + teaching lesson) and clear Wave 1 → see shields regenerate to `100%`, finish the battle, and confirm the new row appears in PostgreSQL Recent Battle Logs.
 - **One ASG/ALB idea I would apply later:** If deploying this game to AWS, put the Dockerized React frontend behind an **Application Load Balancer (`alb-sg` → `asg-sg` on port 80)** managed by an **Auto Scaling Group across 2+ Availability Zones** (using Launch Templates + CPU Target Tracking), while keeping the Flask API and PostgreSQL RDS in **private subnets** so internet users can never hit the backend or database directly.
 - **One risk I watched for:** Scoped CORS (`http://localhost:5175` / `127.0.0.1:5175`, no wildcard `*`) and server-side validation on `POST /api/results` so bad scores or unknown topic/difficulty values get rejected cleanly with `400`, with zero AWS credentials or external APIs used.
-- **File I didn't write by hand (ready for instructor Q&A — `backend/app.py`):** Uses Flask + SQLAlchemy (`GameResult` model) connected to local PostgreSQL `data_vault`. `GET /api/questions` filters `QUESTIONS` by `difficulty`, shuffles per topic, and calls `assign_waves()` to split targets across Waves 1–3; `POST /api/results` checks bounds (`0 <= score <= total_questions`), calculates `escaped = (score / total_questions) >= 0.70`, commits to Postgres, and returns JSON.
+- **File I didn't write by hand (ready for instructor Q&A — `backend/app.py`):** Uses Flask + SQLAlchemy (`GameResult` model) connected to local PostgreSQL `cloud_defender`. `GET /api/questions` filters `QUESTIONS` by `difficulty`, shuffles per topic, and calls `assign_waves()` to split targets across Waves 1–3; `POST /api/results` checks bounds (`0 <= score <= total_questions`), calculates `escaped = (score / total_questions) >= 0.70`, commits to Postgres, and returns JSON.
 
 ---
 
@@ -57,7 +57,7 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 1. **Python 3.14 dependency failure:** `psycopg[binary]==3.2.6` has no wheel for Python 3.14, so it was changed to `psycopg[binary]>=3.2.10`.
 2. **Course-specific wording in the UI and docs:** Cleaned up so the app focuses on AWS CLF-C02 only.
 3. **Known MVP limitation:** Questions live in Python files instead of a database table, and Flask's `/` returns `404` because routes live under `/api/*`.
-4. **Leftover naming:** The folder, the `data_vault` database, and the `escaped` column keep their old names to avoid breaking saved data. The `escaped` column now means "planet saved".
+4. **Database naming:** Local PostgreSQL was migrated cleanly into `cloud_defender` (keeping the internal `escaped` boolean column on `game_results` meaning "Planet Nimbus saved").
 
 ### Focused Fixes & Evolution (original generated version is tagged `original-generated`)
 - Rebranded to **Cloud Defender: Alien Fleet** with a mission to **save Planet Nimbus**.
