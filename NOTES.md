@@ -8,7 +8,7 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 > Original idea was "Data Vault: AWS Escape Room" (3 locked rooms). The goal was changed to *saving a planet* so the story matches the space-battle gameplay. The folder name and the `data_vault` database name are kept so saved data and git history don't break.
 
 ### 2. Five Must-Have Features (MVP)
-1. **Flight Deck Home Screen:** Choose a fighter jet (Beginner / Intermediate / Legend), then pick any of the 4 CLF-C02 topics or a **Mixed Run**.
+1. **Flight Deck Home Screen:** Pick your fighter jet from a dropdown (`Viper Mk-I` = Beginner, `Striker X-7` = Intermediate, `Titan Omega` = Legend), then pick any of the 4 CLF-C02 topics or a **Mixed Run** (with a toggle for local Web Audio music & sound effects).
 2. **3 Alien Waves + Score + Timers:** Beat Wave 1 (Alien Raider Wing), Wave 2 (Heavy Assault Cruiser), and Wave 3 (Dreadnought Flagship) with a 40-second timer per question and 100% starting shields that regenerate after each wave.
 3. **Teaching-First Feedback After Every Question:** Right/Wrong, a plain-English lesson, why every choice (A/B/C/D) is right or wrong, and an official AWS reference link.
 4. **Battle Debrief Screen:** "Planet Nimbus Saved" (70%+ and ship survived) or "Still Under Attack", final score, time, and which topics to review (with 1-click retry).
@@ -27,9 +27,9 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 - `GET /api/results` — The 15 most recent saved missions.
 
 ### 5. Main UI Screens (React + Vite on `http://localhost:5175`)
-1. **Flight Deck:** Fighter Hangar (difficulty), mission launch, and recent battle logs.
-2. **Battle Screen:** Live space battle, 40s timer, shield bars, wave progress, question card, and teaching panel.
-3. **Battle Debrief:** Planet saved / not saved, score, time, topic breakdown, and replay buttons.
+1. **Flight Deck:** Fighter jet dropdown (sets difficulty), round size pills, topic cards, and recent PostgreSQL battle logs.
+2. **Battle Screen:** Live space battle (`Viper Mk-I` / `Striker X-7` / `Titan Omega` vs 3 alien warships), 40s target timer, shield bars, wave progress, question card, teaching feedback panel, and local Web Audio shooting/music FX.
+3. **Battle Debrief:** Planet Nimbus saved / still under attack, score, time, topic breakdown, and 1-click replay buttons.
 
 ### 6. Risks & Things to Watch For
 - **PostgreSQL local connection differences:** Peer auth vs password auth. Mitigation: `DATABASE_URL` env var with a clean local default.
@@ -38,10 +38,16 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 
 ---
 
-## Demo Talking Points (Day 4 PM)
-- **What it does:** A space-combat game where you save Planet Nimbus by answering AWS CLF-C02 questions. Your fighter jet picks the difficulty, and every answer teaches you why the other choices are wrong. Results are saved to PostgreSQL.
-- **What I changed after the first generation:** Fixed the Python 3.14 dependency, rebranded from an escape room to a space battle (and later to a "save the planet" goal), grew 24 questions into a 60-question bank across 3 difficulty levels, and added a 40s timer, shields, and a realistic dogfight background.
-- **One risk I watched for:** Scoped CORS and server-side validation on `POST /api/results` so bad scores or unknown modes get a clean `400`, and no AWS keys or paid APIs are used.
+## Demo Talking Points (Day 4 PM — Matches `1-review-and-demo-lab.md` Part 2)
+- **What the product does:** *Cloud Defender: Alien Fleet* teaches AWS Certified Cloud Practitioner (CLF-C02) topics through a 3-wave space battle where you save Planet Nimbus. Your fighter jet dropdown picks Easy, Mid, or Hard questions, and every answer pauses to explain *why* all 4 choices are right or wrong, then saves results to PostgreSQL.
+- **What was generated first:** Point to `git tag original-generated` (`cf58bd1`) — an initial 24-question escape-room MVP (*Data Vault: AWS Escape Room*).
+- **One change or rejection I made:**
+  - *Caught & fixed a real bug:* Pinned `psycopg[binary]==3.2.6` failed to install on Python 3.14 (`cp314`), so I updated `backend/requirements.txt` to `psycopg[binary]>=3.2.10` (`5b21c3d`).
+  - *Supervised product/scope changes:* Removed `"Week 5"` course labels, changed the story goal from an escape room to saving Planet Nimbus, expanded to 60 verified questions across 3 difficulty jets, replaced cartoonish visuals with a dogfight canvas, and kept procedural music/SFX 100% local in the browser (`gameAudio.js`, zero external APIs or audio downloads).
+- **Live happy path:** Run Flask (`127.0.0.1:5006`) + React (`localhost:5175`), choose a Fighter Jet + callsign, launch a 6-question Mixed Run, answer right (laser fire + teaching lesson) and clear Wave 1 → see shields regenerate to `100%`, finish the battle, and confirm the new row appears in PostgreSQL Recent Battle Logs.
+- **One ASG/ALB idea I would apply later:** If deploying this game to AWS, put the Dockerized React frontend behind an **Application Load Balancer (`alb-sg` → `asg-sg` on port 80)** managed by an **Auto Scaling Group across 2+ Availability Zones** (using Launch Templates + CPU Target Tracking), while keeping the Flask API and PostgreSQL RDS in **private subnets** so internet users can never hit the backend or database directly.
+- **One risk I watched for:** Scoped CORS (`http://localhost:5175` / `127.0.0.1:5175`, no wildcard `*`) and server-side validation on `POST /api/results` so bad scores or unknown topic/difficulty values get rejected cleanly with `400`, with zero AWS credentials or external APIs used.
+- **File I didn't write by hand (ready for instructor Q&A — `backend/app.py`):** Uses Flask + SQLAlchemy (`GameResult` model) connected to local PostgreSQL `data_vault`. `GET /api/questions` filters `QUESTIONS` by `difficulty`, shuffles per topic, and calls `assign_waves()` to split targets across Waves 1–3; `POST /api/results` checks bounds (`0 <= score <= total_questions`), calculates `escaped = (score / total_questions) >= 0.70`, commits to Postgres, and returns JSON.
 
 ---
 
@@ -56,5 +62,5 @@ A beginner-friendly space-combat study game where you **save Planet Nimbus** fro
 ### Focused Fixes & Evolution (original generated version is tagged `original-generated`)
 - Rebranded to **Cloud Defender: Alien Fleet** with a mission to **save Planet Nimbus**.
 - Realistic deep-space dogfight background (`SpaceBackdrop.jsx`) with jets, alien warships, meteors, and explosions.
-- 3 selectable fighter jets (Viper Mk-I, Striker X-7, Titan Omega) = 3 difficulty levels, plus 3 escalating alien warships (`SpaceBattleArena.jsx`).
+- Fighter jet dropdown (`Viper Mk-I` / `Striker X-7` / `Titan Omega`) = 3 difficulty levels, plus 3 escalating alien warships (`SpaceBattleArena.jsx`) and Web Audio API music/laser SFX (`gameAudio.js`).
 - 60 original CLF-C02 questions: 20 Beginner, 20 Intermediate, 20 Legend (5 per topic per level).
